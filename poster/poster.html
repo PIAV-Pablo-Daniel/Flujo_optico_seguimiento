@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Flujo óptico y seguimiento de la mano</title>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:841mm 594mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--crema:#F9F5EB;--rojo:#EA5455;--naranja:#F07B3F;--pizarra:#2D4059;--azul:#002B5B;--suave:#A8ADB1;--linea:#CFCFCB}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{width:841mm;height:594mm;overflow:hidden;background:var(--crema);color:var(--azul);font:23pt/1.28 "Ubuntu Sans","Ubuntu",sans-serif;display:grid;grid-template-columns:178mm 1fr}
+img,svg{display:block;width:100%;height:auto}b{font-weight:700}
+h2{font-size:40pt;line-height:1.05;font-weight:700}
+h3{font-size:28pt;line-height:1.12;font-weight:700}
+h4{font-size:25pt;line-height:1.14;font-weight:700}
+aside{background:var(--azul);color:var(--crema);padding:17mm 15mm 14mm 18mm;display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:86pt;line-height:1.02;font-weight:700;letter-spacing:-.012em}
+aside .foto{border-radius:1.2mm;overflow:hidden;margin-top:8mm}
+.ley{display:flex;gap:6mm;font-size:19pt;margin-top:3mm;flex-wrap:wrap}.ley span::before{content:"";display:inline-block;width:9mm;height:2.2mm;border-radius:1mm;background:var(--k);border:.4mm solid var(--crema);margin-right:2.5mm;vertical-align:middle}
+aside .sub{font-size:29pt;line-height:1.2;font-weight:600}
+aside .aut{font-size:22pt;line-height:1.32;margin-top:6mm}
+.sol{border-top:.6mm solid var(--naranja);padding-top:4mm;font-size:19pt;line-height:1.3}
+main{display:grid;grid-template-columns:197mm 197mm 197mm;gap:0 15mm;padding:15mm 0 11mm 21mm}
+.izq{grid-column:1/3;display:flex;flex-direction:column;justify-content:space-between}
+.der{display:flex;flex-direction:column;justify-content:space-between}
+.dos{display:grid;grid-template-columns:197mm 197mm;gap:0 15mm}
+.hip p{font-size:28pt;line-height:1.24;margin-top:3mm}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:3mm 5mm;align-items:center;align-content:start;font-size:21pt;line-height:1.14}
+.datos h3{grid-column:1/-1;margin-bottom:.5mm}
+.c{display:flex;gap:.65mm}.c i{width:1.8mm;height:7mm;border-radius:.5mm;background:var(--k)}
+.met p{margin-top:2.5mm}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm;align-self:end}
+.m{border:.5mm solid var(--linea);border-radius:1.2mm;overflow:hidden;background:#fff}
+figcaption{font-size:20pt;line-height:1.15;margin-top:1.5mm}
+.sis>h3{color:var(--t);background:var(--k);padding:2.4mm 5mm;border-radius:1.2mm}
+.sis>p{margin:3mm 0 3.5mm}
+.sis{display:flex;flex-direction:column}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.art{font-size:20pt;line-height:1.26;border-left:1.2mm solid var(--azul);padding-left:4mm}
+.sis h4{margin:7mm 0 2mm}.sis .fondo{margin-top:auto}
+.der h4{margin:5mm 0 1mm}
+table{border-collapse:collapse;width:100%;font-size:23pt;margin:2mm 0}
+th,td{padding:1.7mm 0;text-align:right;border-bottom:.4mm solid var(--linea);font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:20pt;color:var(--pizarra)}th:first-child,td:first-child{text-align:left}th+th{width:40mm}
+td:first-child{font-weight:700}td:first-child::before{content:"";display:inline-block;width:5mm;height:5mm;border-radius:50%;background:var(--k);margin-right:3mm}
+.nota{font-size:18pt;line-height:1.25;color:var(--pizarra);margin-top:1mm}
+.fin{background:var(--pizarra);color:var(--crema);border-radius:2mm;padding:6mm 9mm 7mm}
+.fin h3{margin-top:4mm;font-size:26pt}.fin p{margin-top:1mm;font-size:22pt;line-height:1.25}
+.ref{font-size:15.5pt;line-height:1.28;color:var(--pizarra)}
+</style></head><body>
+<aside>
+  <div>
+    <h1>¿Quién sigue mejor esta mano?</h1>
+    <div class="foto"><img src="fig/trayectorias.png" alt="Trayectorias de la muñeca sobre el último fotograma"></div>
+    <p class="ley"><span style="--k:var(--naranja)">YOLO + Lucas–Kanade</span><span style="--k:var(--rojo)">YOLO en cada fotograma (fina)</span><span style="--k:var(--azul)">YOLO + RAFT</span></p>
+  </div>
+  <div>
+    <p class="sub">Flujo óptico: ecuaciones clásicas frente a una red neuronal para seguir una mano en vídeo</p>
+    <p class="aut"><b>Pablo Martínez Suárez<br>Daniel Rodríguez Alonso</b><br>Procesamiento de Imágenes,<br>Audio y Vídeo<br>Grado en Ciencia e Ingeniería de Datos</p>
+  </div>
+  <p class="sol"><b>Solución: Lucas–Kanade (naranja).</b> Se aleja solo 5 px de media de YOLO. RAFT (azul) apenas se mueve del punto de partida.</p>
+</aside>
+<main>
+  <div class="izq">
+    <section class="dos">
+      <div class="hip"><h2>Hipótesis</h2>
+        <p>Una red neuronal entrenada (RAFT) estimará el movimiento mejor que los métodos clásicos y, por eso, también seguirá mejor la mano.</p></div>
+      <div class="datos"><h3>Datos</h3>
+        <div class="c" id="p"></div><span><b>5 parejas</b> de FlyingChairs<br>con el movimiento real</span>
+        <div class="c" id="v"></div><span><b>341 fotogramas</b> de people2;<br>la persona sale a los 10,4 s</span>
+        <div class="c" id="y"></div><span><b>Muñeca izquierda</b>,<br>detectada con YOLO-Pose</span></div>
+    </section>
+    <section class="dos">
+      <div class="met"><h2>Metodología</h2><p>El <b>flujo óptico</b> es una flecha por píxel que dice hacia dónde se ha movido entre dos fotogramas. Lo estimamos con tres métodos y lo usamos para arrastrar la muñeca. <b>YOLO en cada fotograma</b> es la referencia.</p></div>
+      <div class="pasos">
+        <figure><div class="m"><img src="fig/img1.png" alt=""></div><figcaption>Fotograma 1</figcaption></figure>
+        <figure><div class="m"><img src="fig/img2.png" alt=""></div><figcaption>Fotograma 2</figcaption></figure>
+        <figure><div class="m"><img src="fig/real.png" alt=""></div><figcaption>Movimiento real<br>(color = dirección)</figcaption></figure></div>
+    </section>
+    <section class="dos">
+      <div class="sis" style="--k:var(--naranja);--t:var(--azul)"><h3>Clásicos: resolvemos ecuaciones</h3>
+        <p>Suponen que un punto <b>conserva su brillo</b> al moverse y despejan el movimiento en una ventana pequeña. <b>Lucas–Kanade lo programamos nosotros</b> (solo en esquinas); Farnebäck (OpenCV) da una flecha por píxel.</p>
+        <div class="par">
+          <figure><div class="m"><img src="fig/lk.png" alt=""></div><figcaption>Lucas–Kanade (nuestro)</figcaption></figure>
+          <figure><div class="m"><img src="fig/farneback.png" alt=""></div><figcaption>Farnebäck</figcaption></figure></div>
+        <p class="nota" style="margin-top:3mm">Nuestro Lucas–Kanade coincide con el de OpenCV: 0,07 px de diferencia.</p>
+        <h4>¿Dónde se equivoca Farnebäck?</h4>
+        <div class="par"><div class="m"><img src="fig/mapa_farneback.png" alt=""></div>
+          <p class="nota">Error de cada píxel. Falla en las sillas que más se mueven: solo mira una ventana pequeña.</p></div>
+        <h4 class="fondo">Seguir la mano: YOLO + Lucas–Kanade</h4>
+        <p>YOLO encuentra la muñeca en el primer fotograma y Lucas–Kanade la arrastra fotograma a fotograma.</p></div>
+      <div class="sis" style="--k:var(--azul);--t:var(--crema)"><h3>RAFT: aprende de ejemplos</h3>
+        <p>Red neuronal entrenada con miles de imágenes: compara cada píxel con <b>todos</b> los de la otra imagen y corrige la flecha en 12 pasos.</p>
+        <div class="par">
+          <figure><div class="m"><img src="fig/raft.png" alt=""></div><figcaption>RAFT-small</figcaption></figure>
+          <p class="art"><b>Métrica, EPE:</b> distancia en píxeles entre la flecha estimada y la real. Menor es mejor.<br><br><b>Artículo:</b> Y. Wang, L. Lipson, J. Deng. <i>SEA-RAFT: Simple, Efficient, Accurate RAFT for Optical Flow</i>. ECCV 2024.</p></div>
+        <h4>¿Dónde se equivoca RAFT?</h4>
+        <div class="par"><div class="m"><img src="fig/mapa_raft.png" alt=""></div>
+          <div><p class="nota">Solo en los bordes finos de las sillas.</p><img src="fig/escala_error.svg" alt="" style="margin-top:4mm"></div></div>
+        <h4 class="fondo">Seguir la mano: YOLO + RAFT</h4>
+        <p>YOLO encuentra la muñeca en el primer fotograma y avanza según la flecha de RAFT en su posición.</p></div>
+    </section>
+  </div>
+  <div class="der">
+    <section><h2>Resultados</h2>
+      <h4>¿Quién estima mejor el movimiento?</h4>
+      <table><tr><th>FlyingChairs (5 parejas)</th><th>EPE</th><th>tiempo</th></tr>
+        <tr style="--k:var(--suave)"><td>Farnebäck</td><td>2,39 px</td><td>0,02 s</td></tr>
+        <tr style="--k:var(--azul)"><td>RAFT</td><td><b>0,94 px</b></td><td>0,10 s</td></tr></table>
+      <img src="fig/epe.svg" alt="EPE por pareja">
+      <h4>¿Quién sigue mejor la mano?</h4>
+      <table><tr><th>people2</th><th>se aleja</th><th>por foto&shy;grama</th></tr>
+        <tr style="--k:var(--naranja)"><td>YOLO + LK</td><td><b>5 px</b></td><td><b>7 ms</b></td></tr>
+        <tr style="--k:var(--rojo)"><td>YOLO</td><td>referencia</td><td>1,4 s</td></tr>
+        <tr style="--k:var(--azul)"><td>YOLO + RAFT</td><td>197 px</td><td>0,55 s</td></tr></table>
+      <img src="fig/xy.svg" alt="Coordenadas x(t) e y(t) de la muñeca">
+      <p class="nota">Se aleja: distancia media a YOLO, que es la referencia, no la verdad.</p></section>
+    <section class="fin"><h2>Conclusiones</h2>
+      <h3>RAFT estima mejor el movimiento…</h3><p>Se equivoca 0,94 px frente a 2,39 de Farnebäck, sobre todo cuando las sillas se mueven mucho. Ojo: se entrenó con estas mismas sillas.</p>
+      <h3>…pero sigue peor la mano</h3><p>Mira la imagen a 1/8 de tamaño: una persona pequeña y clara sobre suelo blanco se funde con el fondo y la flecha sale 4 veces más corta.</p>
+      <h3>Lo más simple gana aquí</h3><p>YOLO + Lucas–Kanade: a 5 px de la referencia y 200 veces más rápido que YOLO en cada fotograma.</p></section>
+    <p class="ref">Lucas, Kanade. <i>An iterative image registration technique…</i> IUW 1981 · Farnebäck. <i>Two-frame motion estimation based on polynomial expansion</i>. SCIA 2003 · Teed, Deng. <i>RAFT</i>. ECCV 2020 · Ultralytics YOLO.</p>
+  </div>
+</main>
+<script>
+const p=(id,...a)=>document.getElementById(id).innerHTML=a.map(([n,k])=>`<i style="--k:${k}"></i>`.repeat(n)).join('');
+p('p',[5,'#2D4059']);p('v',[26,'#002B5B'],[8,'#A8ADB1']);p('y',[1,'#EA5455']);
+</script></body></html>
