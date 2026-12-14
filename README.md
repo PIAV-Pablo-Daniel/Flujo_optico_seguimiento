@@ -9,7 +9,7 @@ Comparamos métodos clásicos de flujo óptico con uno basado en aprendizaje pro
 | Flujo óptico | Lucas–Kanade *sparse* (implementación propia, piramidal e iterativo), Farnebäck (OpenCV) y RAFT-small (torchvision) |
 | Evaluación | EPE (*End-Point Error*) de Farnebäck y RAFT-small sobre FlyingChairs con su *ground truth* |
 | Seguimiento | Muñeca izquierda en `people2`: YOLO + LK, YOLO en cada fotograma (referencia) y YOLO + RAFT |
-| Póster | Póster A1 (`poster_A1.pdf`) generado a partir de las figuras del notebook |
+| Póster | Póster A1 horizontal (`Pablo_Martinez_Daniel_Rodriguez.pdf`) con la misma estética que el de verificación de firmas |
 
 ## Resultados principales
 
@@ -33,10 +33,12 @@ RAFT gana en FlyingChairs pero falla en `people2`. Trabaja a 1/8 de resolución,
 ## Estructura
 
 ```
-Flujo_optico_seguimiento.ipynb   notebook principal (explicado y ejecutado)
-poster.py                        genera poster_A1.pdf a partir de figuras/
-poster_A1.pdf                    póster científico A1
-figuras/                         figuras y CSV de métricas generados por el notebook
+Pablo_Martinez_Daniel_Rodriguez.ipynb   notebook principal (explicado y ejecutado)
+Pablo_Martinez_Daniel_Rodriguez.pdf     póster científico A1
+poster/poster.html                      maquetación del póster (HTML + CSS)
+poster/figuras.py                       figuras del póster, calculadas con el código del notebook
+poster/construir.py                     imprime el póster a PDF con Chrome
+figuras/                                figuras y CSV de métricas generados por el notebook
 requirements.txt                 dependencias
 ```
 
@@ -54,10 +56,11 @@ requirements.txt                 dependencias
    data/FlyingChairs/0000{1..5}_img2.ppm
    data/FlyingChairs/0000{1..5}_flow.flo
    ```
-3. Ejecutar el notebook y generar el póster:
+3. Ejecutar el notebook y generar el póster (desde la carpeta del repositorio):
    ```bash
-   jupyter nbconvert --to notebook --execute --inplace Flujo_optico_seguimiento.ipynb
-   python poster.py
+   jupyter nbconvert --to notebook --execute --inplace Pablo_Martinez_Daniel_Rodriguez.ipynb
+   python poster/figuras.py
+   python poster/construir.py   # necesita Google Chrome
    ```
    La primera ejecución descarga los pesos de `yolov8x-pose-p6` y RAFT-small y guarda los resultados de YOLO y RAFT en `cache/`. Las ejecuciones siguientes tardan 1–2 minutos.
 
