@@ -1,0 +1,21 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.claude/
+
+# Resultados intermedios pesados (se regeneran al ejecutar el notebook)
+cache/
+
+# Pesos de modelos (Ultralytics los descarga automáticamente)
+*.pt
+
+# Material del Campus Virtual (no redistribuible): ver README
+data/
+material_campus/
+PIAV_*.mp4
+PIAV_Practica_flujo_optico_v2.pdf
+
+# Vista previa de baja resolución del póster
+poster_A1.png
