@@ -14,52 +14,43 @@ from matplotlib.patches import FancyBboxPatch
 BASE = Path(__file__).parent
 FIG = BASE / "figuras"
 
-AUTORES = "Nombre Apellido · Nombre Apellido"
+AUTORES = "Pablo Martínez Suárez · Daniel Rodríguez Alonso"
 TITULO = "Flujo óptico clásico vs. aprendizaje profundo\npara el seguimiento de la mano"
 SUB = "Procesamiento de Imágenes, Audio y Vídeo · Grado en Ciencia e Ingeniería de Datos · ULPGC · 2026-27"
 
 AZUL, GRIS, FONDO = "#12355b", "#4a4a4a", "#f4f6f9"
 COL = {"LK": "#1f77b4", "Farnebäck": "#ff7f0e", "RAFT": "#2ca02c", "YOLO": "#d62728"}
 
-dense = pd.read_csv(FIG / "metricas_flujo_denso.csv")
-sparse = pd.read_csv(FIG / "metricas_flujo_sparse.csv")
+flujo = pd.read_csv(FIG / "metricas_flujo.csv", dtype={"pareja": str}).set_index("pareja")
 track = pd.read_csv(FIG / "metricas_seguimiento.csv").set_index("estrategia")
-d = dense.groupby("método", sort=False).mean(numeric_only=True)
-s = sparse.groupby("método", sort=False).mean(numeric_only=True)
+epe_fb, epe_raft = flujo.loc["media", "EPE Farnebäck (px)"], flujo.loc["media", "EPE RAFT-small (px)"]
+lk = track.loc["YOLO + Lucas–Kanade"]
 
 TXT = {
     "hipotesis": [
-        "H1 · RAFT-small tendrá un EPE claramente menor que Farnebäck, sobre todo en desplazamientos grandes, "
+        "H1 · RAFT-small tendrá un EPE menor que Farnebäck, sobre todo en desplazamientos grandes, "
         "a costa de mayor coste computacional.",
-        "H2 · YOLO en cada fotograma no acumula error pero dará la trayectoria más ruidosa y la perderá "
-        "cuando la muñeca no sea visible.",
+        "H2 · YOLO en cada fotograma no acumula error, pero dará la trayectoria más ruidosa y la más cara.",
         "H3 · Las estrategias basadas en flujo (YOLO+LK, YOLO+RAFT) darán trayectorias suaves pero con deriva; "
         "LK derivará antes que RAFT.",
     ],
     "conclusiones": [
-        f"H1 ✔ · En FlyingChairs RAFT-small reduce el EPE de Farnebäck de {d.loc['Farnebäck (ajustado)', 'EPE']:.2f} a "
-        f"{d.loc['RAFT-small', 'EPE']:.2f} px; el error de Farnebäck crece con el desplazamiento. "
-        "Ajustar Farnebäck apenas ayuda: el límite es su modelo local. (Sesgo: RAFT se entrenó en FlyingChairs.)",
-        f"Nuestro LK coincide con el de OpenCV (Δ mediana 0,07 px): error mediano {s.loc['LK propio', 'EPE mediana']:.2f} px, "
-        "pero outliers en oclusiones y desplazamientos grandes.",
-        f"H2 ✔ · YOLO en cada fotograma no deriva, pero es el más ruidoso y el más caro "
-        f"({track.loc['YOLO (todos los fotogramas)', 'ms/fotograma']:.0f} ms/f).",
-        f"H3 ✘ · YOLO+LK es la mejor estrategia ({track.loc['YOLO + Lucas–Kanade', 'desv. media (px)']:.0f} px de desviación media, "
-        f"{track.loc['YOLO + Lucas–Kanade', 'ms/fotograma']:.0f} ms/f). YOLO+RAFT falla en people2: a 1/8 de resolución la "
-        "persona pequeña y clara se funde con el suelo y el flujo se infravalora; con una ROI ampliada ×2 se recupera "
-        f"({track.loc['YOLO + RAFT en ROI ×2 (extra)', 'desv. media (px)']:.0f} px).",
-        "El mejor método en un benchmark no es el mejor en cualquier dominio. Propuesta: LK + re-detección con YOLO "
-        "cuando el error forward–backward supere un umbral.",
+        f"H1 ✔ · En FlyingChairs RAFT-small reduce el EPE de Farnebäck de {epe_fb:.2f} a {epe_raft:.2f} px; Farnebäck "
+        "falla en los objetos que se mueven mucho y en sus bordes. (Sesgo: RAFT se entrenó con FlyingChairs.)",
+        "Nuestro Lucas–Kanade coincide con el de OpenCV (diferencia mediana 0,07 px).",
+        f"H2 ✔ · YOLO en cada fotograma no deriva, pero es el más caro "
+        f"({track.loc['YOLO (todos los fotogramas)', 'ms/fotograma']:.0f} ms/fotograma) y pierde la muñeca cuando baja su confianza.",
+        f"H3 ✘ · YOLO+LK es la mejor estrategia ({lk['desv. media (px)']:.0f} px de desviación media, "
+        f"{lk['ms/fotograma']:.0f} ms/fotograma). YOLO+RAFT falla en people2: a 1/8 de resolución la persona, pequeña "
+        "y clara sobre suelo blanco, se funde con el fondo y el flujo se infravalora.",
+        "El mejor método en un benchmark no es necesariamente el mejor en otro dominio.",
     ],
-    "metodo_flujo": "Flujo óptico · LK propio (piramidal, iterativo, Shi–Tomasi) · Farnebäck (OpenCV, parámetros ajustados por barrido) · "
-                    "RAFT-small (torchvision) → EPE y Fl-all con el GT de FlyingChairs (5 parejas).",
-    "metodo_track": "Seguimiento (people2, 341 f, 1280×720) · muñeca izquierda (COCO 9) de YOLOv8x-pose-p6 "
-                    "(imgsz 1280) en t=0 · A: YOLO+LK propio (con error forward–backward) · B: YOLO en cada fotograma "
-                    "(ByteTrack, referencia) · C: YOLO+RAFT  p(t+1) = p(t) + f(p(t)) con interpolación bilineal · "
-                    "Extra: RAFT sobre ROI 128 px ampliada ×2.",
-    "metrica": "EPE = ‖f_est − f_gt‖₂ medio por píxel (Baker et al., IJCV 2011; usado en RAFT y SEA-RAFT, ECCV 2024).",
+    "metodo_track": "Seguimiento (people2, 341 fotogramas, 1280×720): muñeca izquierda (COCO 9) de YOLOv8x-pose-p6 "
+                    "(imgsz 1280) en t=0 · A: YOLO + LK propio · B: YOLO en cada fotograma (ByteTrack, referencia) · "
+                    "C: YOLO + RAFT, p(t+1) = p(t) + f(p(t)) con interpolación bilineal.",
+    "metrica": "EPE = ‖f_est − f_gt‖₂ medio por píxel (Wang et al., SEA-RAFT, ECCV 2024; Teed & Deng, RAFT, ECCV 2020).",
     "refs": "Lucas & Kanade 1981 · Bouguet 2000 · Shi & Tomasi 1994 · Farnebäck 2003 · Teed & Deng, RAFT, ECCV 2020 · "
-            "Dosovitskiy et al., FlowNet, ICCV 2015 · Wang et al., SEA-RAFT, ECCV 2024 · Kalal et al., FB error, ICPR 2010 · "
+            "Dosovitskiy et al., FlowNet, ICCV 2015 · Baker et al., IJCV 2011 · Wang et al., SEA-RAFT, ECCV 2024 · "
             "Ultralytics YOLO · OpenCV · torchvision.",
 }
 
@@ -140,7 +131,7 @@ for k, (t_, c) in enumerate(steps):
            bbox=dict(boxstyle="round,pad=0.5", fc=c, ec="none"))
 m.annotate("", xy=(0.70, 0.69), xytext=(0.63, 0.69), arrowprops=dict(arrowstyle="-|>", lw=3, color=GRIS),
            xycoords="axes fraction")
-m.text(0.715, 0.69, "EPE · Fl-all\nFlyingChairs GT", fontsize=19, va="center", color=AZUL, weight="bold",
+m.text(0.715, 0.69, "EPE\nFlyingChairs GT", fontsize=19, va="center", color=AZUL, weight="bold",
        bbox=dict(boxstyle="round,pad=0.5", fc="white", ec=AZUL, lw=2))
 m.text(0.02, 0.50, "\n".join(textwrap.wrap(TXT["metodo_track"], 100)), fontsize=17, va="top", color="#222",
        linespacing=1.4)
@@ -154,19 +145,19 @@ box(M, y_r - h_r, 1 - 2 * M, h_r, "3 · Resultados")
 x0, wR = M + 0.012, 1 - 2 * M - 0.024
 img(FIG / "flujo_flyingchairs_00001.png", x0, y_r - 0.215, wR * 0.56, 0.175,
     "Flujo óptico de los tres métodos (FlyingChairs 00001, misma escala de color)")
-img(FIG / "evaluacion_epe.png", x0 + wR * 0.58, y_r - 0.125, wR * 0.42, 0.09, "Evaluación cuantitativa (EPE)")
-tab = d.loc[["Farnebäck (curso)", "Farnebäck (ajustado)", "RAFT-small"],
-            ["EPE", "Fl-all (%)", "<1px (%)", "tiempo (s)"]]
-tab.index = ["Farnebäck (curso)", "Farnebäck (ajust.)", "RAFT-small"]
-table([x0 + wR * 0.69, y_r - 0.215, wR * 0.30, 0.065], tab, {"tiempo (s)": "{:.3f}"},
-      "Media de 5 parejas (flujo denso)")
+img(FIG / "evaluacion_epe.png", x0 + wR * 0.58, y_r - 0.125, wR * 0.42, 0.09, "Evaluación cuantitativa: EPE por pareja y mapas de error")
+tab = pd.DataFrame({"EPE medio (px)": [epe_fb, epe_raft],
+                    "tiempo/pareja (s)": [flujo.loc["media", "t Farnebäck (s)"], flujo.loc["media", "t RAFT-small (s)"]]},
+                   index=["Farnebäck", "RAFT-small"])
+table([x0 + wR * 0.69, y_r - 0.215, wR * 0.30, 0.055], tab, {"tiempo/pareja (s)": "{:.3f}"},
+      "Media de 5 parejas")
 
 img(FIG / "xy_t.png", x0, y_r - 0.488, wR * 0.47, 0.235, "Seguimiento de la muñeca: x(t), y(t)")
 img(FIG / "trayectorias.png", x0 + wR * 0.50, y_r - 0.395, wR * 0.50, 0.15, "Trayectorias sobre el último fotograma")
-tk = track[["válidos (%)", "desv. media (px)", "desv. final (px)", "suavidad (px/f²)", "ms/fotograma"]]
-tk.columns = ["válidos %", "desv. media", "desv. final", "suavidad", "ms/f"]
-tk.index = ["YOLO + LK", "YOLO (todos)", "YOLO + RAFT", "RAFT ROI×2 (extra)"]
-table([x0 + wR * 0.60, y_r - 0.49, wR * 0.38, 0.07], tk, {"ms/f": "{:.0f}", "válidos %": "{:.0f}"},
+tk = track[["válidos (%)", "desv. media (px)", "desv. final (px)", "ms/fotograma"]]
+tk.columns = ["válidos %", "desv. media", "desv. final", "ms/fotograma"]
+tk.index = ["YOLO + LK", "YOLO (todos)", "YOLO + RAFT"]
+table([x0 + wR * 0.60, y_r - 0.49, wR * 0.38, 0.06], tk, {"ms/fotograma": "{:.0f}", "válidos %": "{:.0f}"},
       "Comparación frente a la referencia YOLO (px)")
 
 # ---------- Conclusiones ----------
